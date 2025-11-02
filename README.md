@@ -77,4 +77,69 @@ These scenarios simulate real-world SSH failures often encountered in cloud envi
 
 ---
 
+### 🔐 Scenario 3: `Permission denied (publickey)`
+
+#### 💡 What It Means
+SSH is trying to authenticate using a **public key**, but the server **doesn't accept** the key you're offering.
+
+#### 🔍 Common Causes
+- **No matching public key** in the server’s `~/.ssh/authorized_keys`
+- Wrong **file permissions** on `.ssh` or `authorized_keys`
+- You're using the **wrong private key** locally
+- SSH agent isn't forwarding the key (especially in remote setups)
+
+#### 🛠️ How to Fix
+- Ensure your public key is correctly added to the server:
+  ```bash
+  cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys
+  ```
+- Set correct permissions:
+  ```bash
+  chmod 700 ~/.ssh
+  chmod 600 ~/.ssh/authorized_keys
+  ```
+- Use the correct private key:
+  ```bash
+  ssh -i ~/.ssh/id_rsa user@host
+  ```
+- Check SSH config:
+  ```bash
+  cat ~/.ssh/config
+  ```
+
+---
+
+### 🔄 Scenario 4: **SSH key mismatch**
+
+#### 💡 What It Means
+The server has a **different fingerprint** than expected—your client thinks the server’s identity has changed.
+
+#### 🔍 Common Causes
+- Server was **reinstalled** or its SSH keys were regenerated
+- You're connecting to a **different server** at the same IP
+- Possible **man-in-the-middle attack** (rare but serious)
+
+#### 🛠️ How to Fix
+- View the warning:
+  ```bash
+  ssh user@host
+  ```
+- Remove the old key from known hosts:
+  ```bash
+  ssh-keygen -R host_or_ip
+  ```
+- Reconnect and accept the new fingerprint:
+  ```bash
+  ssh user@host
+  ```
+
+---
+
+
+
+
+
+
+
+
 
